@@ -5,45 +5,30 @@ import com.example.crm.customer.model.Customer
 import com.example.crm.customer.model.CustomerStatus
 import com.example.crm.customer.repository.ICustomerRepository
 
-class PremiumCustomerServiceImpl(private val customerRepository: ICustomerRepository) : ICustomerService {
+open class PremiumCustomerServiceImpl(private val customerRepository: ICustomerRepository) : CustomerServiceImpl(customerRepository) {
     override fun createCustomer(customer: Customer): Customer {
-        validateCustomer(customer)
-        return customerRepository.create(customer)
+        if (!customer.isPremium){
+            throw IllegalArgumentException(CRMConstants.ERROR_CUSTOMER_IS_NOT_PREMIUM)
+        }
+        return super.createCustomer(customer)
     }
 
     override fun updateCustomer(customer: Customer): Customer {
-        validateCustomer(customer)
-        return customerRepository.update(customer)
+        if (!customer.isPremium){
+            throw IllegalArgumentException(CRMConstants.ERROR_CUSTOMER_IS_NOT_PREMIUM)
+        }
+        return super.updateCustomer(customer)
     }
 
     override fun findCustomerById(id: String): Customer {
-        val existingCustomer = customerRepository.findById(id)
-        if(existingCustomer == null){
-            throw IllegalArgumentException("Customer with customer Id $id does not exist")
-        }
-        return existingCustomer
+        return super.findCustomerById(id)
     }
 
     override fun listCustomers(): List<Customer> {
-        return customerRepository.findAll()
+        return super.listCustomers()
     }
     override fun findAllActive(): List<Customer> {
-        return customerRepository.findAllActive()
+        return super.findAllActive()
     }
 
-    private fun validateCustomer(customer: Customer) {
-        require(customer.id.isNotBlank()) { CRMConstants.ERROR_CUSTOMER_ID_REQUIRED }
-        require(customer.name.isNotBlank()) { CRMConstants.ERROR_CUSTOMER_NAME_REQUIRED }
-        require(customer.phone.isNotBlank()) { CRMConstants.ERROR_CUSTOMER_PHONE_REQUIRED }
-        require(customer.email.isNotBlank()) { CRMConstants.ERROR_CUSTOMER_EMAIL_REQUIRED }
-        require(customer.status != null) { CRMConstants.ERROR_CUSTOMER_STATUS_REQUIRED }
-        require(customer.createdAt != null) { CRMConstants.ERROR_CUSTOMER_CREATED_AT_REQUIRED }
-        if (customerRepository.findById(customer.id) != null) {
-            throw IllegalArgumentException(CRMConstants.ERROR_CUSTOMER_ALREADY_EXISTS)
-        }
-
-//        if(customer.status == CustomerStatus.INACTIVE){
-//            throw IllegalArgumentException("Customer status is inactive")
-//        }
-    }
 }

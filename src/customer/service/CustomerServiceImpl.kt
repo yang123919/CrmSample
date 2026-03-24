@@ -4,7 +4,7 @@ import com.example.crm.app.Constants.CRMConstants
 import com.example.crm.customer.model.Customer
 import com.example.crm.customer.repository.ICustomerRepository
 
-class CustomerServiceImpl(private val customerRepository: ICustomerRepository) : ICustomerService {
+open class CustomerServiceImpl(private val customerRepository: ICustomerRepository) : ICustomerService {
     override fun createCustomer(customer: Customer): Customer {
         validateCustomer(customer)
         return customerRepository.create(customer)
